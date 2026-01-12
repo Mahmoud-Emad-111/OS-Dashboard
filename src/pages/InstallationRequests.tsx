@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import api from '../services/auth';
-import { Plus, Search, Filter, SlidersHorizontal, ArrowLeft, ArrowRight, CheckCircle, XCircle, Clock, MoreVertical, MapPin, Eye, Trash2, Edit, ClipboardList, Package, User, Settings, AlertCircle } from 'lucide-react';
+import { CheckCircle, Clock, MapPin, Eye, ClipboardList, Package, User, Settings, AlertCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import LoadingSpinner from '../components/LoadingSpinner';

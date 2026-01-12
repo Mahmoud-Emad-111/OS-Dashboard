@@ -9,7 +9,7 @@ import {
 import { useTranslation } from 'react-i18next';
 
 export default function DashboardHome() {
-    const { t, i18n } = useTranslation();
+    const { t } = useTranslation();
     const [stats, setStats] = useState<any>(null);
     const [loading, setLoading] = useState(true);
 
