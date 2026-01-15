@@ -268,6 +268,7 @@ export default function ServiceRequests() {
                         <th className="px-6 py-4 text-start">{t('user_details.request_id')}</th>
                         <th className="px-6 py-4 text-start">{t('common.name')}</th>
                         <th className="px-6 py-4 text-start">{t('user_details.service_type')}</th>
+                        <th className="px-6 py-4 text-start">{t('requests.invoice_number')}</th>
                         <th className="px-6 py-4 text-start">{t('common.address')}</th>
                         <th className="px-6 py-4 text-start">{t('requests.scheduled_at')}</th>
                         <th className="px-6 py-4 text-start">{t('common.status')}</th>
@@ -288,6 +289,7 @@ export default function ServiceRequests() {
                                 <td className="px-6 py-4 text-slate-600">
                                     {t(`requests.types.${req.service_type}`) || req.service_type}
                                 </td>
+                                <td className="px-6 py-4 font-mono text-sm text-slate-600">{req.invoice_number || '-'}</td>
                                 <td className="px-6 py-4 text-slate-500 truncate max-w-xs" title={req.address}>{req.address}</td>
                                 <td className="px-6 py-4 text-slate-600">
                                     <div className="flex items-center gap-1.5 text-xs bg-slate-100 px-2 py-1 rounded w-fit">
@@ -363,6 +365,11 @@ export default function ServiceRequests() {
                             <div>
                                 <h3 className="text-sm font-medium text-slate-500 mb-1">{t('user_details.service_type')}</h3>
                                 <div className="font-semibold text-slate-900">{t(`requests.types.${viewModal.request.service_type}`) || viewModal.request.service_type}</div>
+                            </div>
+
+                            <div>
+                                <h3 className="text-sm font-medium text-slate-500 mb-1">{t('requests.invoice_number')}</h3>
+                                <div className="font-mono text-slate-900">{viewModal.request.invoice_number || '-'}</div>
                             </div>
                         </div>
 

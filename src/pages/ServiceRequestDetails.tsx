@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../services/auth';
-import { Calendar, User, Settings, AlertCircle, CheckCircle, Clock, MapPin, ArrowRight } from 'lucide-react';
+import { Calendar, User, Settings, AlertCircle, CheckCircle, Clock, MapPin, ArrowRight, Receipt } from 'lucide-react';
 import { GoogleMap, useJsApiLoader, Marker } from '@react-google-maps/api';
 import clsx from 'clsx';
 import LoadingSpinner from '../components/LoadingSpinner';
 import { useTranslation } from 'react-i18next';
 
-const API_URL = (import.meta.env.VITE_API_BASE_URL || 'https://back.sindbad.om/public/api').replace('/api', '');
+const API_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api').replace('/api', '');
 
 const containerStyle = {
     width: '100%',
@@ -294,6 +294,16 @@ export default function ServiceRequestDetails() {
                                 <div>
                                     <div className="text-xs text-slate-500">{t('request_details.service_type')}</div>
                                     <div className="font-medium text-slate-900">{request.service_type}</div>
+                                </div>
+                            </div>
+
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                    <Receipt size={20} />
+                                </div>
+                                <div>
+                                    <div className="text-xs text-slate-500">{t('requests.invoice_number')}</div>
+                                    <div className="font-medium text-slate-900 font-mono">{request.invoice_number || '-'}</div>
                                 </div>
                             </div>
                             <div className="flex items-center gap-3">
