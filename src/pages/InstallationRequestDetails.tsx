@@ -41,9 +41,9 @@ export default function InstallationRequestDetails() {
 
     // Readiness Details State
     const [readinessModal, setReadinessModal] = useState(false);
-    const [readinessDetails, setReadinessDetails] = useState({
-        product_status: false,
-        order_status: false
+    const [editReadiness, setEditReadiness] = useState<{is_site_ready: boolean, details: string[]}>({
+        is_site_ready: false,
+        details: []
     });
     const productStatusOptions = ['quartz', 'appliances', 'order'];
     const orderStatusDetails = ['in_stock', 'shipping', 'production', 'on_site'];
@@ -495,6 +495,101 @@ export default function InstallationRequestDetails() {
                     </div>
                 </div>
             </div>
+
+             {/* Readiness Edit Modal */}
+            {readinessModal && (
+                <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+                    <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl animate-in fade-in zoom-in duration-200">
+                        <div className="flex justify-between items-center mb-4">
+                            <h2 className="text-xl font-bold">{t('request_details.edit_readiness') || 'Edit Site Readiness'}</h2>
+                            <button onClick={() => setReadinessModal(false)} className="text-slate-400 hover:text-slate-600">
+                                <X size={24} />
+                            </button>
+                        </div>
+
+                        <div className="space-y-6">
+                            {/* Site Ready Toggle */}
+                            <div className="flex items-center gap-3 p-4 bg-slate-50 rounded-xl border border-slate-100">
+                                <input
+                                    type="checkbox"
+                                    id="isSiteReady"
+                                    className="w-5 h-5 text-blue-600 rounded focus:ring-blue-500"
+                                    checked={editReadiness.is_site_ready}
+                                    onChange={e => setEditReadiness(prev => ({ ...prev, is_site_ready: e.target.checked }))}
+                                />
+                                <label htmlFor="isSiteReady" className="font-medium text-slate-900 cursor-pointer select-none">
+                                    {t('new_request.is_site_ready')}
+                                </label>
+                            </div>
+
+                            {/* Details Selection */}
+                            <div className="space-y-4">
+                                <div>
+                                    <div className="text-sm font-semibold text-slate-700 mb-2 flex items-center gap-2">
+                                        <Package size={16} />
+                                        {t('new_request.product_status_title')}
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-2">
+                                        {productStatusOptions.map(option => (
+                                            <div
+                                                key={option}
+                                                onClick={() => toggleReadinessDetail(option)}
+                                                className={clsx(
+                                                    "px-3 py-2 rounded-lg border text-sm font-medium cursor-pointer transition-all text-center select-none",
+                                                    editReadiness.details.includes(option)
+                                                        ? "bg-purple-50 border-purple-200 text-purple-700"
+                                                        : "bg-white border-slate-200 text-slate-600 hover:border-slate-300"
+                                                )}
+                                            >
+                                                {t(`new_request.readiness_options.${option}`)}
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div className="text-sm font-semibold text-slate-700 mb-2 flex items-center gap-2">
+                                        <Clock size={16} />
+                                        {t('new_request.order_status_title')}
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-2">
+                                        {orderStatusDetails.map(option => (
+                                            <div
+                                                key={option}
+                                                onClick={() => toggleReadinessDetail(option)}
+                                                className={clsx(
+                                                    "px-3 py-2 rounded-lg border text-sm font-medium cursor-pointer transition-all text-center select-none",
+                                                    editReadiness.details.includes(option)
+                                                        ? "bg-blue-50 border-blue-200 text-blue-700"
+                                                        : "bg-white border-slate-200 text-slate-600 hover:border-slate-300"
+                                                )}
+                                            >
+                                                {t(`new_request.readiness_options.${option}`)}
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="flex gap-3 mt-6 pt-4 border-t border-slate-100">
+                                <button
+                                    onClick={() => setReadinessModal(false)}
+                                    className="flex-1 py-2 text-slate-600 hover:bg-slate-50 rounded-lg"
+                                >
+                                    {t('common.cancel')}
+                                </button>
+                                <button
+                                    onClick={handleUpdateReadiness}
+                                    disabled={updating}
+                                    className="flex-1 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 disabled:opacity-50"
+                                >
+                                    {updating ? t('common.saving') : t('common.save_changes')}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
 
              {/* Status Update Modal */}
             {statusModal && (
