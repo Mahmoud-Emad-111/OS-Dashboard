@@ -249,7 +249,6 @@ export default function UserDetails() {
                                                         <tr>
                                                             <th className="px-6 py-4 text-start">{t('user_details.ref_number')}</th>
                                                             <th className="px-6 py-4 text-start">{t('common.date')}</th>
-                                                            <th className="px-6 py-4 text-start">{t('user_details.quotation_template')}</th>
                                                             <th className="px-6 py-4 text-center">{t('user_details.total')}</th>
                                                             <th className="px-6 py-4 text-center">{t('user_details.paid')}</th>
                                                             <th className="px-6 py-4 text-center">{t('user_details.remaining')}</th>
@@ -281,11 +280,6 @@ export default function UserDetails() {
                                                                             <Calendar size={14} className="text-slate-400" />
                                                                             <span dir="ltr">{order.date_order?.split(' ')[0]}</span>
                                                                         </div>
-                                                                    </td>
-                                                                    <td className="px-6 py-4 text-start">
-                                                                        <span className="text-sm text-slate-700">
-                                                                            {Array.isArray(order.sale_order_template_id) ? order.sale_order_template_id[1] : '-'}
-                                                                        </span>
                                                                     </td>
                                                                     <td className="px-6 py-4 text-center">
                                                                         <span className="font-mono font-bold text-slate-800 text-sm bg-slate-50 px-2 py-1 rounded border border-slate-100">
