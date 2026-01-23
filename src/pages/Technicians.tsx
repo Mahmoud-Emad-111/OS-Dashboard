@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { adminService } from '../services/auth';
-import { UserPlus, Star, MapPin, Phone, Shield, Settings, Eye, EyeOff, FileText, Trash2, X } from 'lucide-react';
+import { UserPlus, Star, MapPin, Phone, Shield, Settings, Eye, EyeOff, FileText, Trash2 } from 'lucide-react';
 import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
 import clsx from 'clsx';
 import api from '../services/auth';
