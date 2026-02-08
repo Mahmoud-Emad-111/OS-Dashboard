@@ -384,12 +384,12 @@ export default function InstallationRequestDetails() {
                                 {request.attachments.map((img: any) => (
                                     <div key={img.id} className="relative aspect-video rounded-xl overflow-hidden border border-slate-200 group cursor-pointer">
                                         <img
-                                            src={`${API_URL}/storage/${img.file_path}`}
+                                            src={`${getBaseUrl()}/storage/${img.file_path}`}
                                             alt="Request Attachment"
                                             className="w-full h-full object-cover transition-transform group-hover:scale-105"
                                         />
                                         <a
-                                            href={`${API_URL}/storage/${img.file_path}`}
+                                            href={`${getBaseUrl()}/storage/${img.file_path}`}
                                             target="_blank"
                                             rel="noreferrer"
                                             className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white font-medium"
