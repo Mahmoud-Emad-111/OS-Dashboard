@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api, { getBaseUrl } from '../services/auth';
-import { Calendar, User, Settings, AlertCircle, CheckCircle, Clock, MapPin, ArrowRight, Tags } from 'lucide-react';
+import { Calendar, User, Settings, AlertCircle, CheckCircle, Clock, MapPin, ArrowRight } from 'lucide-react';
 import { GoogleMap, useJsApiLoader, Marker } from '@react-google-maps/api';
 import clsx from 'clsx';
 import LoadingSpinner from '../components/LoadingSpinner';
@@ -236,12 +236,12 @@ export default function ServiceRequestDetails() {
                                 {request.attachments.map((img: any) => (
                                     <div key={img.id} className="relative aspect-video rounded-xl overflow-hidden border border-slate-200 group cursor-pointer">
                                         <img
-                                            src={`${API_URL}/storage/${img.file_path}`}
+                                            src={`${getBaseUrl()}/storage/${img.file_path}`}
                                             alt="Request Attachment"
                                             className="w-full h-full object-cover transition-transform group-hover:scale-105"
                                         />
                                         <a
-                                            href={`${API_URL}/storage/${img.file_path}`}
+                                            href={`${getBaseUrl()}/storage/${img.file_path}`}
                                             target="_blank"
                                             rel="noreferrer"
                                             className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white font-medium"
