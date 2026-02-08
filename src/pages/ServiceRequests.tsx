@@ -28,6 +28,8 @@ export default function ServiceRequests() {
     const [selectedTech, setSelectedTech] = useState('');
     const [viewModal, setViewModal] = useState<{show: boolean, request: any | null}>({show: false, request: null});
     const [deleteModal, setDeleteModal] = useState<{show: boolean, requestId: number | null, loading: boolean}>({show: false, requestId: null, loading: false});
+    const [selectedRequests, setSelectedRequests] = useState<number[]>([]);
+    const [bulkDeleting, setBulkDeleting] = useState(false);
 
   // ... inside component ...
   const [userRole, setUserRole] = useState<string>('');
@@ -124,15 +126,6 @@ export default function ServiceRequests() {
         }
     };
 
-    const handleAssignClick = (req: any) => {
-        const sDate = req.scheduled_at ? new Date(req.scheduled_at).toISOString().split('T')[0] : '';
-        const eDate = req.end_date ? new Date(req.end_date).toISOString().split('T')[0] : sDate;
-
-        setAssignDates({ start: sDate, end: eDate });
-        setAssignModal({show: true, requestId: req.id});
-        fetchTechnicians(sDate, eDate);
-    };
-
     const handleDateChange = (key: 'start' | 'end', value: string) => {
          setAssignDates(prev => {
             const newDates = { ...prev, [key]: value };
@@ -161,10 +154,6 @@ export default function ServiceRequests() {
         } catch (error) {
             toast.error(t('requests.assign_error'));
         }
-    };
-
-    const handleDeleteClick = (requestId: number) => {
-        setDeleteModal({ show: true, requestId, loading: false });
     };
 
     const confirmDelete = async () => {
@@ -204,6 +193,24 @@ export default function ServiceRequests() {
       );
   };
 
+  const filteredRequests = requests.filter(req => {
+      const matchesSearch = (req.user?.name?.toLowerCase() || '').includes(filters.search.toLowerCase()) ||
+                          (req.id?.toString() || '').includes(filters.search) ||
+                          (req.invoice_number || '').includes(filters.search);
+      const matchesStatus = filters.status === 'all' || req.status === filters.status;
+      const matchesService = filters.service_type === 'all' || req.service_type === filters.service_type;
+
+      let matchesDate = true;
+      if (filters.date_from && req.scheduled_at) {
+          matchesDate = new Date(req.scheduled_at) >= new Date(filters.date_from);
+      }
+      if (filters.date_to && req.scheduled_at && matchesDate) {
+          matchesDate = new Date(req.scheduled_at) <= new Date(filters.date_to);
+      }
+
+      return matchesSearch && matchesStatus && matchesService && matchesDate;
+  });
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -219,6 +226,45 @@ export default function ServiceRequests() {
             {t('requests.new_request')}
         </button>
       </div>
+
+      {/* Bulk Actions Toolbar */}
+      {selectedRequests.length > 0 && (
+        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <span className="text-blue-900 font-medium">
+              {selectedRequests.length} {t('selected')}
+            </span>
+            <button
+              onClick={() => setSelectedRequests([])}
+              className="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center gap-1">
+              <X size={16} />
+              {t('common.cancel')}
+            </button>
+          </div>
+          <button
+            onClick={async () => {
+              if (!confirm(t(`Delete ${selectedRequests.length} selected request(s)?`))) return;
+              try {
+                setBulkDeleting(true);
+                const res = await api.post('/requests/bulk-delete', { ids: selectedRequests });
+                if (res.data.success) {
+                  loadRequests();
+                  setSelectedRequests([]);
+                  toast.success(res.data.message);
+                }
+              } catch (error: any) {
+                toast.error(error.response?.data?.message || 'Error deleting requests');
+              } finally {
+                setBulkDeleting(false);
+              }
+            }}
+            disabled={bulkDeleting}
+            className="bg-red-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-red-700 transition-colors disabled:opacity-50">
+            <Trash2 size={16} />
+            {bulkDeleting ? t('common.deleting') + '...' : t('Delete Selected')}
+          </button>
+        </div>
+      )}
 
       {/* Filter Toolbar */}
       <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-4">
@@ -317,89 +363,94 @@ export default function ServiceRequests() {
       </div>
 
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
-        <div className="overflow-x-auto">
-            <table className="w-full text-start">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-medium text-sm">
-                    <tr>
-                        <th className="px-6 py-4 text-start">{t('user_details.request_id')}</th>
-                        <th className="px-6 py-4 text-start">{t('common.name')}</th>
-                        <th className="px-6 py-4 text-start">{t('user_details.service_type')}</th>
-                        <th className="px-6 py-4 text-start">{t('requests.invoice_number')}</th>
-                        <th className="px-6 py-4 text-start">{t('common.address')}</th>
-                        <th className="px-6 py-4 text-start">{t('requests.scheduled_at')}</th>
-                        <th className="px-6 py-4 text-start">{t('common.status')}</th>
-                        <th className="px-6 py-4 text-start">{t('requests.technician')}</th>
-                        <th className="px-6 py-4 text-start">{t('common.actions')}</th>
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                    {loading ? (
-                        <tr><td colSpan={8}><LoadingSpinner /></td></tr>
-                    ) : requests.length === 0 ? (
-                        <tr><td colSpan={8} className="px-6 py-8 text-center text-slate-500">{t('common.no_data')}</td></tr>
-                    ) : (
-                        requests.map(req => (
-                            <tr key={req.id} className="hover:bg-slate-50 transition-colors">
-                                <td className="px-6 py-4 font-mono text-slate-500">#{req.id}</td>
-                                <td className="px-6 py-4 font-medium text-slate-900">{req.user?.name}</td>
-                                <td className="px-6 py-4 text-slate-600">
-                                    {t(`requests.types.${req.service_type}`) || req.service_type}
-                                </td>
-                                <td className="px-6 py-4 font-mono text-sm text-slate-600">{req.invoice_number || '-'}</td>
-                                <td className="px-6 py-4 text-slate-500 truncate max-w-xs" title={req.address}>{req.address}</td>
-                                <td className="px-6 py-4 text-slate-600">
-                                    <div className="flex items-center gap-1.5 text-xs bg-slate-100 px-2 py-1 rounded w-fit">
-                                        <Calendar size={14} />
-                                        <span dir="ltr">{new Date(req.scheduled_at).toLocaleDateString()}</span>
-                                    </div>
-                                </td>
-                                <td className="px-6 py-4"><StatusBadge status={req.status} /></td>
-                                <td className="px-6 py-4 text-slate-600">
-                                    {req.technician ? (
-                                        <span className="flex items-center gap-1">
-                                            <User size={14} className="text-blue-500" />
-                                            {req.technician.name}
-                                        </span>
-                                    ) : (
-                                        <span className="text-slate-400 text-xs italic">{t('requests.not_assigned')}</span>
-                                    )}
-                                </td>
-                                <td className="px-6 py-4">
-                                <div className="flex items-center gap-2">
-                                    <button
-                                        onClick={() => window.location.href = `/dashboard/requests/${req.id}`}
-                                        className="text-slate-400 hover:text-blue-600 transition-colors p-1"
-                                        title={t('common.view_details')}
-                                    >
-                                        <Eye size={18} />
-                                    </button>
-                                    {req.status === 'pending' && userRole === 'admin' && (
-                                        <button
-                                            onClick={() => handleAssignClick(req)}
-                                            className="text-xs bg-slate-900 text-white px-3 py-1.5 rounded hover:bg-slate-800 transition-colors ml-2"
-                                        >
-                                            {t('requests.assign_technician')}
-                                        </button>
-                                    )}
-
-                                    {userRole === 'admin' && (
-                                        <button
-                                            onClick={() => handleDeleteClick(req.id)}
-                                            className="text-slate-400 hover:text-red-600 transition-colors p-1"
-                                            title={t('common.delete')}
-                                        >
-                                           <Trash2 size={18} />
-                                        </button>
-                                    )}
-                                </div>
-                            </td>
-                        </tr>
-                    ))
-                )}
-            </tbody>
-        </table>
+          <div className="overflow-x-auto">
+              <table className="w-full">
+                  <thead className="bg-slate-50 border-b border-slate-200">
+                      <tr>
+                          <th className="px-4 py-3 text-start">
+                            <input
+                              type="checkbox"
+                              checked={selectedRequests.length === filteredRequests.length && filteredRequests.length > 0}
+                              onChange={() => {
+                                if (selectedRequests.length === filteredRequests.length) {
+                                  setSelectedRequests([]);
+                                } else {
+                                  setSelectedRequests(filteredRequests.map((r: any) => r.id));
+                                }
+                              }}
+                              className="w-4 h-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900"
+                            />
+                          </th>
+                          <th className="px-4 py-3 text-start text-xs font-semibold text-slate-700 uppercase tracking-wider">#{t('ID')}</th>
+                          <th className="px-4 py-3 text-start text-xs font-semibold text-slate-700 uppercase tracking-wider">{t('requests.table.customer')}</th>
+                          <th className="px-4 py-3 text-start text-xs font-semibold text-slate-700 uppercase tracking-wider">{t('requests.service_type')}</th>
+                          <th className="px-4 py-3 text-start text-xs font-semibold text-slate-700 uppercase tracking-wider">{t('requests.table.status')}</th>
+                          <th className="px-4 py-3 text-start text-xs font-semibold text-slate-700 uppercase tracking-wider">{t('requests.technician')}</th>
+                          <th className="px-4 py-3 text-start text-xs font-semibold text-slate-700 uppercase tracking-wider">{t('requests.scheduled_at')}</th>
+                          <th className="px-4 py-3 text-start text-xs font-semibold text-slate-700 uppercase tracking-wider">{t('common.actions')}</th>
+                      </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                      {loading ? (
+                          <tr><td colSpan={8} className="text-center py-8"><LoadingSpinner /></td></tr>
+                      ) : filteredRequests.length === 0 ? (
+                          <tr><td colSpan={8} className="text-center py-8 text-slate-500">{t('common.no_data')}</td></tr>
+                      ) : (
+                          filteredRequests.map((req: any) => (
+                              <tr key={req.id} className="hover:bg-slate-50 transition-colors">
+                                  <td className="px-4 py-3">
+                                    <input
+                                      type="checkbox"
+                                      checked={selectedRequests.includes(req.id)}
+                                      onChange={() => {
+                                        setSelectedRequests(prev =>
+                                          prev.includes(req.id)
+                                            ? prev.filter(id => id !== req.id)
+                                            : [...prev, req.id]
+                                        );
+                                      }}
+                                      className="w-4 h-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900"
+                                    />
+                                  </td>
+                                  <td className="px-4 py-3 font-mono text-sm text-slate-600">#{req.id}</td>
+                                  <td className="px-4 py-3">
+                                      <div className="flex items-center gap-2">
+                                          <User className="text-slate-400" size={16} />
+                                          <span className="text-sm font-medium text-slate-900">{req.user?.name || t('common.undefined')}</span>
+                                      </div>
+                                  </td>
+                                  <td className="px-4 py-3 text-sm text-slate-600">{req.service_type || '-'}</td>
+                                  <td className="px-4 py-3"><StatusBadge status={req.status} /></td>
+                                  <td className="px-4 py-3 text-sm text-slate-600">{req.technician?.name || t('requests.not_assigned')}</td>
+                                  <td className="px-4 py-3 text-sm text-slate-600" dir="ltr">{req.scheduled_at ? new Date(req.scheduled_at).toLocaleDateString() : '-'}</td>
+                                  <td className="px-4 py-3">
+                                      <div className="flex items-center gap-2">
+                                          <button onClick={() => setViewModal({show: true, request: req})} className="text-blue-600 hover:text-blue-800">
+                                              <Eye size={18} />
+                                          </button>
+                                          {userRole === 'admin' && (
+                                              <>
+                                                  <button onClick={() => setAssignModal({show: true, requestId: req.id})} className="text-green-600 hover:text-green-800">
+                                                      <Settings size={18} />
+                                                  </button>
+                                                  <button
+                                                    onClick={() => setDeleteModal({show: true, requestId: req.id, loading: false})}
+                                                    className="text-red-600 hover:text-red-800"
+                                                    title={t('common.delete')}>
+                                                      <Trash2 size={18} />
+                                                  </button>
+                                              </>
+                                          )}
+                                      </div>
+                                  </td>
+                              </tr>
+                          ))
+                      )}
+                  </tbody>
+              </table>
+          </div>
       </div>
-    </div>
+
 
 
       {/* View Details Modal */}
