@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from '../services/auth';
 import { CheckCircle, Clock, MapPin, Eye, ClipboardList, Package, User, Settings, AlertCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +10,7 @@ import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
 
 export default function InstallationRequests() {
   const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
   const [requests, setRequests] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -291,7 +293,7 @@ export default function InstallationRequests() {
                                 <td className="px-6 py-4"><StatusBadge status={req.status} /></td>
                                 <td className="px-6 py-4">
                                     <button
-                                        onClick={() => window.location.href = `/dashboard/requests/installation/${req.id}`}
+                                        onClick={() => navigate(`/dashboard/requests/installation/${req.id}`)}
                                         className="text-slate-400 hover:text-blue-600 transition-colors p-2 hover:bg-blue-50 rounded-full"
                                         title={t('common.view_details')}
                                     >

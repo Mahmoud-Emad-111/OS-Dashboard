@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from '../services/auth';
 import { Calendar, User, Settings, AlertCircle, CheckCircle, Clock, Eye, X, Filter, Search as SearchIcon, RotateCcw, Trash2 } from 'lucide-react';
 import { toast } from 'react-toastify';
@@ -9,6 +10,7 @@ import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
 
 export default function ServiceRequests() {
   const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
   const [requests, setRequests] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [technicians, setTechnicians] = useState<any[]>([]);
@@ -26,7 +28,6 @@ export default function ServiceRequests() {
     const [assignModal, setAssignModal] = useState<{show: boolean, requestId: number | null}>({show: false, requestId: null});
     const [assignDates, setAssignDates] = useState({ start: '', end: '' });
     const [selectedTech, setSelectedTech] = useState('');
-    const [viewModal, setViewModal] = useState<{show: boolean, request: any | null}>({show: false, request: null});
     const [deleteModal, setDeleteModal] = useState<{show: boolean, requestId: number | null, loading: boolean}>({show: false, requestId: null, loading: false});
     const [selectedRequests, setSelectedRequests] = useState<number[]>([]);
     const [bulkDeleting, setBulkDeleting] = useState(false);
@@ -425,7 +426,11 @@ export default function ServiceRequests() {
                                   <td className="px-4 py-3 text-sm text-slate-600" dir="ltr">{req.scheduled_at ? new Date(req.scheduled_at).toLocaleDateString() : '-'}</td>
                                   <td className="px-4 py-3">
                                       <div className="flex items-center gap-2">
-                                          <button onClick={() => setViewModal({show: true, request: req})} className="text-blue-600 hover:text-blue-800">
+                                          <button
+                                              onClick={() => navigate(`/dashboard/requests/${req.id}`)}
+                                              className="text-slate-400 hover:text-blue-600 transition-colors p-2 hover:bg-blue-50 rounded-full"
+                                              title={t('common.view_details')}
+                                          >
                                               <Eye size={18} />
                                           </button>
                                           {userRole === 'admin' && (
@@ -453,134 +458,7 @@ export default function ServiceRequests() {
 
 
 
-      {/* View Details Modal */}
-      {viewModal.show && viewModal.request && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-            <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl animate-in fade-in zoom-in duration-200">
-                <div className="p-6 border-b border-slate-100 flex justify-between items-center sticky top-0 bg-white z-10">
-                    <div>
-                        <h2 className="text-xl font-bold text-slate-900">{t('requests.request_details')} #{viewModal.request.id}</h2>
-                        <span className="text-sm text-slate-500">{t('common.created_at')}: {new Date(viewModal.request.created_at).toLocaleDateString(i18n.language === 'ar' ? 'ar-EG' : 'en-US')}</span>
-                    </div>
-                    <button onClick={() => setViewModal({show: false, request: null})} className="text-slate-400 hover:text-red-500">
-                        <X size={24} />
-                    </button>
-                </div>
 
-                <div className="p-6 space-y-8">
-                    {/* Status & Service Info */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="space-y-4">
-                            <div>
-                                <h3 className="text-sm font-medium text-slate-500 mb-1">{t('requests.client_info')}</h3>
-                                <div className="font-semibold text-slate-900 flex items-center gap-2">
-                                    <User size={16} className="text-blue-500" />
-                                    {viewModal.request.user?.name}
-                                </div>
-                                <div className="text-sm text-slate-600 mt-1" dir="ltr">{viewModal.request.user?.phone}</div>
-                            </div>
-
-                            <div>
-                                <h3 className="text-sm font-medium text-slate-500 mb-1">{t('user_details.service_type')}</h3>
-                                <div className="font-semibold text-slate-900">{t(`requests.types.${viewModal.request.service_type}`) || viewModal.request.service_type}</div>
-                            </div>
-
-                            <div>
-                                <h3 className="text-sm font-medium text-slate-500 mb-1">{t('requests.invoice_number')}</h3>
-                                <div className="font-mono text-slate-900">{viewModal.request.invoice_number || '-'}</div>
-                            </div>
-                        </div>
-
-                        <div className="space-y-4">
-                            <div>
-                                <h3 className="text-sm font-medium text-slate-500 mb-1">{t('common.status')}</h3>
-                                <StatusBadge status={viewModal.request.status} />
-                            </div>
-
-                            <div>
-                                <h3 className="text-sm font-medium text-slate-500 mb-1">{t('requests.scheduled_at')}</h3>
-                                <div className="flex items-center gap-2 text-slate-900 font-semibold">
-                                    <Calendar size={16} className="text-indigo-500" />
-                                    <span dir="ltr">
-                                        {new Date(viewModal.request.scheduled_at).toLocaleDateString()} -
-                                        {new Date(viewModal.request.scheduled_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Location & Description */}
-                    <div className="bg-slate-50 p-4 rounded-xl space-y-4">
-                        <div>
-                            <h3 className="text-sm font-medium text-slate-500 mb-1">{t('common.address')}</h3>
-                            <p className="text-slate-900">{viewModal.request.address}</p>
-                            {viewModal.request.latitude && (
-                                <a
-                                    href={`https://www.google.com/maps?q=${viewModal.request.latitude},${viewModal.request.longitude}`}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="text-xs text-blue-600 hover:underline flex items-center gap-1 mt-1"
-                                >
-                                    عرض الموقع على الخريطة ↗
-                                </a>
-                            )}
-                        </div>
-                        <div>
-                            <h3 className="text-sm font-medium text-slate-500 mb-1">{t('common.description')}</h3>
-                            <p className="text-slate-700 leading-relaxed">{viewModal.request.description}</p>
-                        </div>
-                    </div>
-
-                    {/* Images Gallery */}
-                    <div>
-                        <h3 className="text-sm font-medium text-slate-500 mb-3">{t('requests.attachments')}</h3>
-                        {viewModal.request.attachments && viewModal.request.attachments.length > 0 ? (
-                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                                {viewModal.request.attachments.map((img: any) => (
-                                    <div key={img.id} className="relative aspect-square rounded-lg overflow-hidden border border-slate-200 group">
-                                        <img
-                                            src={`${import.meta.env.VITE_API_BASE_URL.replace('/api', '')}/storage/${img.file_path}`}
-                                            alt="Request Attachment"
-                                            className="w-full h-full object-cover transition-transform group-hover:scale-110"
-                                        />
-                                        <a
-                                            href={`${import.meta.env.VITE_API_BASE_URL.replace('/api', '')}/storage/${img.file_path}`}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                            className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-sm font-medium"
-                                        >
-                                            عرض الصورة
-                                        </a>
-                                    </div>
-                                ))}
-                            </div>
-                        ) : (
-                            <div className="text-center py-8 bg-slate-50 rounded-lg text-slate-400 text-sm border border-dashed border-slate-200">
-                                {t('requests.no_attachments')}
-                            </div>
-                        )}
-                    </div>
-
-                    {/* Technician Info */}
-                    {viewModal.request.technician && (
-                        <div className="border-t border-slate-100 pt-6">
-                            <h3 className="text-sm font-medium text-slate-500 mb-2">{t('requests.technician')}</h3>
-                            <div className="flex items-center gap-3 bg-blue-50 p-3 rounded-lg border border-blue-100">
-                                <div className="w-10 h-10 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center font-bold">
-                                    {viewModal.request.technician.name.charAt(0)}
-                                </div>
-                                <div>
-                                    <div className="font-bold text-slate-900">{viewModal.request.technician.name}</div>
-                                    <div className="text-xs text-slate-500" dir="ltr">{viewModal.request.technician.phone}</div>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-                </div>
-            </div>
-        </div>
-      )}
 
       {/* Assign Modal */}
       {assignModal.show && (

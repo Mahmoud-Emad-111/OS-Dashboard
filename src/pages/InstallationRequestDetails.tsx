@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import api from '../services/auth';
+import api, { getBaseUrl } from '../services/auth';
 import { Calendar, User, Settings, AlertCircle, CheckCircle, Clock, MapPin, ArrowRight, Package, X } from 'lucide-react';
 import { GoogleMap, useJsApiLoader, Marker } from '@react-google-maps/api';
 import clsx from 'clsx';
 import LoadingSpinner from '../components/LoadingSpinner';
 import { useTranslation } from 'react-i18next';
-
-const API_URL = (import.meta.env.VITE_API_BASE_URL || 'https://back.sindbad.om/public/api').replace('/api', '');
 
 const containerStyle = {
     width: '100%',
