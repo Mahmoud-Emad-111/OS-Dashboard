@@ -11,7 +11,8 @@ import {
   ClipboardList,
   ChevronLeft,
   ChevronRight,
-  Globe
+  Globe,
+  Send
 } from 'lucide-react';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
@@ -33,6 +34,7 @@ const Sidebar = () => {
         { icon: ClipboardList, label: t('common.installation_requests'), path: '/dashboard/requests/installation' },
         { icon: Package, label: t('common.inventory'), path: '/dashboard/inventory' },
         { icon: TrendingUp, label: t('common.reports'), path: '/dashboard/reports' },
+        { icon: Send, label: t('common.notifications'), path: '/dashboard/notifications' },
         { icon: Settings, label: t('common.settings'), path: '/dashboard/settings' },
     ];
 

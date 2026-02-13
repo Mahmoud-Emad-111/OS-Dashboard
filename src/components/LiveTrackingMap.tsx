@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import { subscribeToLocations } from '../services/firebase';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
@@ -39,12 +39,24 @@ interface LiveTrackingMapProps {
     focusTechId?: number | null;
 }
 
+// Helper component to update map center
+function MapController({ center, zoom }: { center: [number, number], zoom: number }) {
+    const map = useMap();
+    useEffect(() => {
+        map.flyTo(center, zoom, { duration: 1.5 });
+    }, [center, zoom, map]);
+    return null;
+}
+
 export default function LiveTrackingMap({ technicians, focusTechId }: LiveTrackingMapProps) {
     const { t } = useTranslation();
     const [locations, setLocations] = useState<Record<string, any>>({});
 
     // Default center (Muscat, Oman) - can be adjusted
-    const defaultCenter: [number, number] = [23.5880, 58.3829];
+    const [viewState, setViewState] = useState<{ center: [number, number], zoom: number }>({
+        center: [23.5880, 58.3829],
+        zoom: 10
+    });
 
     useEffect(() => {
         const unsubscribe = subscribeToLocations((data) => {
@@ -53,13 +65,29 @@ export default function LiveTrackingMap({ technicians, focusTechId }: LiveTracki
         return () => unsubscribe();
     }, []);
 
+    // Update view when focusTechId or their location changes
+    useEffect(() => {
+        if (focusTechId) {
+            const loc = locations[focusTechId] || locations[String(focusTechId)];
+            if (loc && loc.lat && loc.lng) {
+                setViewState({
+                    center: [loc.lat, loc.lng],
+                    zoom: 15 // Closer zoom for specific tech
+                });
+            }
+        }
+    }, [focusTechId, locations]);
+
     // Filter technicians: if focusTechId is set, only show that one. Otherwise show all.
     const targetTechnicians = focusTechId
         ? technicians.filter(t => t.id === focusTechId)
         : technicians;
 
     // Merge locations with technician info
-    const activeTechnicians = targetTechnicians.filter(tech => locations[tech.id]);
+    const activeTechnicians = targetTechnicians.filter(tech => {
+        const hasLoc = locations[tech.id] || locations[String(tech.id)];
+        return hasLoc;
+    });
 
     // If focusing on a specific tech and they are offline
     if (focusTechId && activeTechnicians.length === 0) {
@@ -77,11 +105,12 @@ export default function LiveTrackingMap({ technicians, focusTechId }: LiveTracki
     return (
         <div className="h-[500px] w-full rounded-xl overflow-hidden border border-slate-200 shadow-inner relative z-0">
              <MapContainer
-                center={defaultCenter}
-                zoom={10}
+                center={viewState.center}
+                zoom={viewState.zoom}
                 style={{ height: '100%', width: '100%' }}
                 scrollWheelZoom={true}
             >
+                <MapController center={viewState.center} zoom={viewState.zoom} />
                 <TileLayer
                     attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
                     url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -119,8 +148,8 @@ export default function LiveTrackingMap({ technicians, focusTechId }: LiveTracki
             <div className="absolute top-4 right-4 z-[400] bg-white/90 backdrop-blur px-4 py-2 rounded-lg shadow-lg border border-slate-200">
                 <div className="flex items-center gap-2">
                     <span className="relative flex h-3 w-3">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
                     </span>
                     <span className="text-sm font-medium text-slate-700">
                         {activeTechnicians.length} {t('tracking.technicians_online')}

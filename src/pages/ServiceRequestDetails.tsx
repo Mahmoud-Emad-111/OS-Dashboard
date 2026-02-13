@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api, { getBaseUrl } from '../services/auth';
-import { Calendar, User, Settings, AlertCircle, CheckCircle, Clock, MapPin, ArrowRight } from 'lucide-react';
+import { Calendar, User, Settings, AlertCircle, CheckCircle, Clock, MapPin, ArrowRight, Image as ImageIcon, Camera } from 'lucide-react';
 import { GoogleMap, useJsApiLoader, Marker } from '@react-google-maps/api';
 import clsx from 'clsx';
 import LoadingSpinner from '../components/LoadingSpinner';
@@ -258,6 +258,65 @@ export default function ServiceRequestDetails() {
                         )}
                     </div>
 
+                    {/* Customer Images Section */}
+                    {request.attachments && request.attachments.length > 0 && (
+                        <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                            <div className="flex items-center gap-2 mb-4">
+                                <ImageIcon className="text-purple-600" size={20} />
+                                <h3 className="text-lg font-bold text-slate-900">
+                                    {t('request_details.customer_images')}
+                                </h3>
+                                <span className="text-sm text-slate-500">
+                                    ({request.attachments.length})
+                                </span>
+                            </div>
+
+                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                                {request.attachments.map((img: any, idx: number) => (
+                                    <img
+                                        key={idx}
+                                        src={getBaseUrl() + '/storage/' + img.file_path}
+                                        alt={`Customer ${idx + 1}`}
+                                        className="w-full h-48 object-cover rounded-lg border border-slate-200 cursor-pointer hover:opacity-90 transition-opacity"
+                                    />
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Technician Images Section */}
+                    {request.technician_images && request.technician_images.length > 0 && (
+                        <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                            <div className="flex items-center gap-2 mb-4">
+                                <Camera className="text-blue-600" size={20} />
+                                <h3 className="text-lg font-bold text-slate-900">
+                                    {t('request_details.technician_images')}
+                                </h3>
+                                <span className="text-sm text-slate-500">
+                                    ({request.technician_images.length})
+                                </span>
+                            </div>
+
+                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                                {request.technician_images.map((img: any, idx: number) => (
+                                    <div key={idx} className="relative group">
+                                        <img
+                                            src={img.image_url}
+                                            alt={`Technician ${idx + 1}`}
+                                            className="w-full h-48 object-cover rounded-lg border border-slate-200 cursor-pointer hover:opacity-90 transition-opacity"
+                                        />
+                                        <div className="absolute bottom-2 left-2 right-2 bg-black/70 text-white text-xs p-2 rounded opacity-0 group-hover:opacity-100 transition-opacity">
+                                            <p className="font-medium">{img.technician?.name}</p>
+                                            <p className="text-slate-300">
+                                                {new Date(img.uploaded_at).toLocaleDateString(i18n.language === 'ar' ? 'ar-EG' : 'en-US')}
+                                            </p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
 
                     {/* Customer Rating Section - Enhanced Design */}
                     {request.rating && request.status === 'completed' && (
@@ -278,7 +337,7 @@ export default function ServiceRequestDetails() {
                                         <h2 className="text-2xl font-bold text-slate-900">
                                             {t('request_details.customer_rating')}
                                         </h2>
-                                        <p className="text-sm text-slate-600">تقييم العميل للخدمة والمنتج</p>
+                                        <p className="text-sm text-slate-600">{t('rating.subtitle')}</p>
                                     </div>
                                 </div>
 
@@ -288,7 +347,7 @@ export default function ServiceRequestDetails() {
                                         <div className="text-4xl font-black text-transparent bg-clip-text bg-linear-to-r from-amber-500 to-orange-600">
                                             {((request.rating.product_rating + request.rating.service_rating) / 2).toFixed(1)}
                                         </div>
-                                        <div className="text-xs text-slate-500 font-medium mt-1">متوسط التقييم</div>
+                                        <div className="text-xs text-slate-500 font-medium mt-1">{t('rating.average')}</div>
                                     </div>
                                     <div className="h-12 w-px bg-amber-200"></div>
                                     <div className="flex gap-1">

@@ -20,8 +20,13 @@ export const db = getDatabase(app);
 export const subscribeToLocations = (callback: (locations: any) => void) => {
   const locationsRef = ref(db, 'locations');
   const unsubscribe = onValue(locationsRef, (snapshot) => {
-    const data = snapshot.val();
-    callback(data || {});
+    const data = snapshot.val() || {};
+    // Check for accidental nesting (locations -> locations)
+    if (data.locations) {
+        callback(data.locations);
+    } else {
+        callback(data);
+    }
   });
 
   return () => off(locationsRef, 'value', unsubscribe);
