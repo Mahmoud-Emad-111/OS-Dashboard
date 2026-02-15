@@ -186,7 +186,7 @@ export default function ServiceRequestDetails() {
                                 <span className="text-sm font-normal text-slate-500">({request.attachments.length})</span>
                             </h2>
                             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-                                {request.attachments.map((img, idx) => (
+                                {request.attachments.map((img: any, idx: number) => (
                                     <div key={idx} className="relative group aspect-square rounded-lg overflow-hidden border border-slate-100 shadow-sm cursor-pointer hover:shadow-md transition-all">
                                         <img
                                             src={img.file_url}
