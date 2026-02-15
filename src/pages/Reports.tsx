@@ -17,8 +17,11 @@ export default function Reports() {
   const [dailyRequests, setDailyRequests] = useState<any[]>([]);
   const [loadingDaily, setLoadingDaily] = useState(false);
 
+  const [ratings, setRatings] = useState<any[]>([]);
+
   useEffect(() => {
     loadReports();
+    fetchRatings();
   }, []);
 
   useEffect(() => {
@@ -36,6 +39,17 @@ export default function Reports() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const fetchRatings = async () => {
+      try {
+          const res = await api.get('/admin/reports/ratings');
+          if (res.data.success) {
+              setRatings(res.data.data);
+          }
+      } catch (error) {
+          console.error("Error fetching ratings:", error);
+      }
   };
 
   const fetchDailyActivity = async (selectedDate: Date) => {
@@ -373,6 +387,79 @@ export default function Reports() {
                 )}
             </div>
         </div>
+      </div>
+
+      {/* Recent Ratings Section */}
+      <div>
+          <h2 className="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+              <Star className="text-amber-500 fill-amber-500" />
+              {t('reports.recent_ratings')}
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {ratings.map((rating: any) => (
+                  <div
+                      key={rating.id}
+                      onClick={() => window.location.href = rating.request_type === 'installation'
+                          ? `/dashboard/installation-requests/${rating.request_id}`
+                          : `/dashboard/requests/${rating.request_id}`
+                      }
+                      className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all cursor-pointer group"
+                  >
+                      <div className="flex justify-between items-start mb-3">
+                          <div className="flex items-center gap-3">
+                              <div className="w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center font-bold text-slate-600">
+                                  {rating.user_name.charAt(0)}
+                              </div>
+                              <div>
+                                  <div className="font-medium text-slate-900 group-hover:text-blue-600 transition-colors">
+                                      {rating.user_name}
+                                  </div>
+                                  <div className="text-xs text-slate-500 flex items-center gap-1">
+                                      <Clock size={10} />
+                                      {rating.created_at}
+                                  </div>
+                              </div>
+                          </div>
+                          <div className="flex bg-amber-50 px-2 py-1 rounded-lg border border-amber-100">
+                              <span className="font-bold text-amber-600 mr-1">{rating.rating}</span>
+                              <Star size={14} className="text-amber-500 fill-amber-500 mt-0.5" />
+                          </div>
+                      </div>
+
+                      {rating.comment && (
+                          <p className="text-sm text-slate-600 italic bg-slate-50 p-3 rounded-lg mb-3 line-clamp-2">
+                              "{rating.comment}"
+                          </p>
+                      )}
+
+                      {rating.image_url ? (
+                          <div className="relative h-32 rounded-lg overflow-hidden border border-slate-200">
+                              <img
+                                  src={rating.image_url}
+                                  alt="Rating Attachment"
+                                  className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500"
+                              />
+                              <div className="absolute inset-0 bg-linear-to-t from-black/50 to-transparent flex items-end p-2">
+                                  <span className="text-white text-xs font-medium flex items-center gap-1">
+                                      <Users size={12} /> {t('request_details.rating_image')}
+                                  </span>
+                              </div>
+                          </div>
+                      ) : (
+                          <div className="flex items-center justify-between text-xs text-slate-400 mt-2 pt-2 border-t border-slate-100">
+                              <span>#{rating.request_id}</span>
+                              <span className="capitalize">{rating.type || rating.request_type}</span>
+                          </div>
+                      )}
+                  </div>
+              ))}
+              {ratings.length === 0 && (
+                  <div className="col-span-full py-12 text-center text-slate-500 bg-white rounded-2xl border border-dashed border-slate-300">
+                      <Star size={48} className="mx-auto text-slate-200 mb-3" />
+                      <p>{t('reports.no_ratings')}</p>
+                  </div>
+              )}
+          </div>
       </div>
     </div>
   );
