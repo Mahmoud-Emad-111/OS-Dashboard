@@ -575,7 +575,7 @@ export default function NewAdminInstallationRequest() {
                     {t('new_request.click_to_select')}
                   </label>
                   <div className={clsx(
-                    "w-full h-80 rounded-xl overflow-hidden border-2 transition-all",
+                    "w-full h-80 rounded-xl overflow-hidden border-2 transition-all relative z-0",
                     position ? "border-green-500" : "border-slate-300"
                   )}>
                     <MapContainer

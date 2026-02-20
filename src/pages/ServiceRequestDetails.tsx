@@ -109,7 +109,7 @@ export default function ServiceRequestDetails() {
     return (
         <div className="space-y-6 max-w-7xl mx-auto pb-10">
             {/* Header */}
-            <div className="flex items-center justify-between mb-6">
+            <div className="relative z-20 flex items-center justify-between mb-6">
                 <div className="flex items-center gap-4">
                     <button
                         onClick={() => navigate(-1)}
@@ -174,29 +174,7 @@ export default function ServiceRequestDetails() {
                         </div>
                     </div>
 
-                    {/* Customer Signature (Images) */}
-                    {request.attachments && request.attachments.length > 0 && (
-                        <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-500 delay-100">
-                            <h2 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-                                <ImageIcon size={20} className="text-purple-600" />
-                                {t('request_details.customer_signature')}
-                                <span className="text-sm font-normal text-slate-500">({request.attachments.length})</span>
-                            </h2>
-                            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-                                {request.attachments.map((img: any, idx: number) => (
-                                    <div key={idx} className="relative group aspect-square rounded-lg overflow-hidden border border-slate-100 shadow-sm cursor-pointer hover:shadow-md transition-all">
-                                        <img
-                                            src={img.file_url}
-                                            alt={`Signature ${idx + 1}`}
-                                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
-                                            onClick={() => window.open(img.file_url, '_blank')}
-                                        />
-                                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors pointer-events-none" />
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    )}
+                    {/* Customer Signature section removed as requested */}
 
                     {/* Description */}
                     <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
@@ -380,7 +358,7 @@ export default function ServiceRequestDetails() {
                             </button>
 
                             {showRating && (
-                                <div className="mt-4 bg-linear-to-br from-amber-50 via-orange-50/30 to-yellow-50/50 p-8 rounded-2xl border-2 border-amber-200/60 shadow-lg relative overflow-hidden animate-in fade-in slide-in-from-top-4 duration-300">
+                                <div className="mt-4 bg-gradient-to-br from-amber-50 via-orange-50/30 to-yellow-50/50 p-8 rounded-2xl border-2 border-amber-200/60 shadow-lg relative overflow-hidden animate-in fade-in slide-in-from-top-4 duration-300">
                                     {/* Decorative Background Elements */}
                                     <div className="absolute top-0 right-0 w-32 h-32 bg-amber-200/20 rounded-full -mr-16 -mt-16"></div>
                                     <div className="absolute bottom-0 left-0 w-24 h-24 bg-orange-200/20 rounded-full -ml-12 -mb-12"></div>
@@ -388,7 +366,7 @@ export default function ServiceRequestDetails() {
                                     {/* Header */}
                                     <div className="relative z-10 mb-6">
                                         <div className="flex items-center gap-3 mb-2">
-                                            <div className="p-2.5 bg-linear-to-br from-amber-400 to-orange-500 rounded-xl shadow-md">
+                                            <div className="p-2.5 bg-gradient-to-br from-amber-400 to-orange-500 rounded-xl shadow-md">
                                                 <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
                                                     <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                                                 </svg>
@@ -404,7 +382,7 @@ export default function ServiceRequestDetails() {
                                         {/* Overall Rating Summary */}
                                         <div className="flex items-center gap-4 mt-4 p-4 bg-white/80 backdrop-blur-sm rounded-xl border border-amber-100">
                                             <div className="text-center">
-                                                <div className="text-4xl font-black text-transparent bg-clip-text bg-linear-to-r from-amber-500 to-orange-600">
+                                                <div className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-500 to-orange-600">
                                                     {((request.rating.product_rating + request.rating.service_rating) / 2).toFixed(1)}
                                                 </div>
                                                 <div className="text-xs text-slate-500 font-medium mt-1">{t('rating.average')}</div>
@@ -466,7 +444,7 @@ export default function ServiceRequestDetails() {
                                             </div>
                                             <div className="w-full bg-gray-200 rounded-full h-2">
                                                 <div
-                                                    className="bg-linear-to-r from-amber-400 to-amber-500 h-2 rounded-full transition-all duration-500"
+                                                    className="bg-gradient-to-r from-amber-400 to-amber-500 h-2 rounded-full transition-all duration-500"
                                                     style={{ width: `${(request.rating.product_rating / 5) * 100}%` }}
                                                 ></div>
                                             </div>
@@ -508,7 +486,7 @@ export default function ServiceRequestDetails() {
                                             </div>
                                             <div className="w-full bg-gray-200 rounded-full h-2">
                                                 <div
-                                                    className="bg-linear-to-r from-green-400 to-green-500 h-2 rounded-full transition-all duration-500"
+                                                    className="bg-gradient-to-r from-green-400 to-green-500 h-2 rounded-full transition-all duration-500"
                                                     style={{ width: `${(request.rating.service_rating / 5) * 100}%` }}
                                                 ></div>
                                             </div>
@@ -546,7 +524,7 @@ export default function ServiceRequestDetails() {
                                                     </span>
                                                 </div>
                                                 <div className="relative">
-                                                    <div className="text-slate-700 leading-relaxed bg-linear-to-br from-purple-50 to-pink-50 p-4 rounded-lg border-l-4 border-purple-400">
+                                                    <div className="text-slate-700 leading-relaxed bg-gradient-to-br from-purple-50 to-pink-50 p-4 rounded-lg border-l-4 border-purple-400">
                                                         <svg className="w-6 h-6 text-purple-200 absolute top-2 left-2" fill="currentColor" viewBox="0 0 24 24">
                                                             <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
                                                         </svg>
@@ -674,7 +652,8 @@ export default function ServiceRequestDetails() {
 
             {/* Status Update Modal */}
             {statusModal && (
-                <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+                <div className="fixed inset-0 bg-black/50 z-[9999] flex items-center justify-center p-4 backdrop-blur-sm">
+
                     <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl animate-in fade-in zoom-in duration-200">
                         <h2 className="text-xl font-bold mb-4">{t('request_details.update_status_modal')}</h2>
                         <div className="space-y-4">

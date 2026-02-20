@@ -230,13 +230,11 @@ export default function NewServiceRequest() {
             data.append('latitude', position ? position.lat.toString() : '');
             data.append('longitude', position ? position.lng.toString() : '');
 
-            images.forEach((image, index) => {
-                data.append(`images[${index}]`, image);
+            images.forEach((image) => {
+                data.append('images[]', image);
             });
 
-            const response = await api.post('/admin/requests', data, {
-                headers: { 'Content-Type': 'multipart/form-data' }
-            });
+            const response = await api.post('/admin/requests', data);
 
             if (response.data.success) {
                 toast.success(t('new_service_request.success'));
@@ -469,7 +467,7 @@ export default function NewServiceRequest() {
                                         {t('new_request.click_to_select')}
                                     </label>
                                     <div className={clsx(
-                                        "w-full h-80 rounded-xl overflow-hidden border-2 transition-all",
+                                        "w-full h-80 rounded-xl overflow-hidden border-2 transition-all relative z-0",
                                         position ? "border-green-500" : "border-slate-300"
                                     )}>
                                         <MapContainer
